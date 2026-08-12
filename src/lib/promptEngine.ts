@@ -41,6 +41,23 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
   const constraints = or(data.constraints, "none specified");
   const agentCount = parseAgentCount(data.agentCount);
 
+  const successMetric = maybeFill(data.successMetric, "success metric");
+  const firstRunExperience = maybeFill(
+    data.firstRunExperience,
+    "what does a user see in the first 60 seconds?",
+  );
+  const dataModel = maybeFill(data.dataModel, "e.g. Postgres tables");
+  const authSecurity = maybeFill(data.authSecurity, "e.g. OAuth, RBAC");
+  const integrations = maybeFill(
+    data.integrations,
+    "e.g. payment, email, AI APIs",
+  );
+  const personaDetails = maybeFill(
+    data.personaDetails,
+    "user persona details",
+  );
+  const deployTarget = maybeFill(data.deployTarget, "e.g. Vercel");
+
   const featuresList =
     features.length > 0
       ? features.map((f, i) => `${i + 1}. ${f}`).join("\n")
@@ -82,7 +99,7 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
     sections: [
       {
         title: "Target Audience",
-        body: `Who uses this and why:\n- ${users}\n- Key outcome they expect: ${PLACEHOLDER} (success metric)`,
+        body: `Who uses this and why:\n- ${users}\n- Key outcome they expect: ${successMetric}`,
       },
       {
         title: "Core Features",
@@ -90,7 +107,7 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
       },
       {
         title: "Experience & Tone",
-        body: `Overall tone: ${tone}\nFirst-run experience: ${PLACEHOLDER} (what does a user see in the first 60 seconds?)`,
+        body: `Overall tone: ${tone}\nFirst-run experience: ${firstRunExperience}`,
       },
     ],
   };
@@ -109,9 +126,9 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
       {
         title: "Architecture Notes",
         body: [
-          `Data model / persistence: ${PLACEHOLDER} (e.g. Postgres tables)`,
-          `Auth & security: ${PLACEHOLDER} (e.g. OAuth, RBAC)`,
-          `Third-party integrations: ${PLACEHOLDER} (e.g. payment, email, AI APIs)`,
+          `Data model / persistence: ${dataModel}`,
+          `Auth & security: ${authSecurity}`,
+          `Third-party integrations: ${integrations}`,
         ].join("\n"),
       },
       {
@@ -131,11 +148,11 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
     },
     {
       title: "PROJECT OVERVIEW",
-      body: `Build "${name}", a ${type}. Core idea: ${description}. Success is measured by ${PLACEHOLDER} (primary KPI).`,
+      body: `Build "${name}", a ${type}. Core idea: ${description}. Success is measured by ${successMetric}.`,
     },
     {
       title: "TARGET USERS",
-      body: `Primary audience: ${users}. Design decisions must serve: ${PLACEHOLDER} (user persona details).`,
+      body: `Primary audience: ${users}. Design decisions must serve: ${personaDetails}.`,
     },
     {
       title: "CORE FEATURES",
@@ -157,7 +174,7 @@ export function generatePrompt(data: QuickFormData): GeneratedPrompt {
         `3. Implement Phase 1 core loop: ${PLACEHOLDER} (smallest useful version)`,
         `4. Add features in dependency order: ${PLACEHOLDER}`,
         `5. Harden: edge cases, errors, performance`,
-        `6. Ship: docs, deploy target ${PLACEHOLDER} (e.g. Vercel)`,
+        `6. Ship: docs, deploy target ${deployTarget}`,
       ].join("\n"),
     },
     {

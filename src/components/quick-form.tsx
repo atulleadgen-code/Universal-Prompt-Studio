@@ -15,6 +15,14 @@ import {
   EMPTY_FORM,
   PROJECT_TYPES,
   TONES,
+  CUSTOM_OPTION,
+  SUCCESS_METRICS,
+  FIRST_RUN_EXPERIENCES,
+  DATA_MODELS,
+  AUTH_SECURITY,
+  INTEGRATIONS,
+  USER_PERSONAS,
+  DEPLOY_TARGETS,
   type QuickFormData,
 } from "@/lib/types";
 import {
@@ -38,6 +46,60 @@ function Field({
       {children}
       {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
     </div>
+  );
+}
+
+/** Preset dropdown with an optional "Custom…" free-text fallback. */
+function PresetField({
+  label,
+  options,
+  value,
+  onChange,
+  placeholder,
+}: {
+  label: string;
+  options: string[];
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+}) {
+  const isPreset = options.includes(value);
+  const [customOpen, setCustomOpen] = React.useState(false);
+  const showCustom = customOpen || (value !== "" && !isPreset);
+
+  const selectValue = value && isPreset ? value : CUSTOM_OPTION;
+
+  return (
+    <Field label={label}>
+      <Select
+        value={selectValue}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v === CUSTOM_OPTION) {
+            setCustomOpen(true);
+          } else {
+            setCustomOpen(false);
+            onChange(v);
+          }
+        }}
+      >
+        <option value="">Select…</option>
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+        <option value={CUSTOM_OPTION}>Custom…</option>
+      </Select>
+      {showCustom && (
+        <Input
+          className="mt-2"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+        />
+      )}
+    </Field>
   );
 }
 
@@ -66,7 +128,7 @@ export function QuickForm() {
   };
 
   const loadDraft = (draft: QuickFormData) => {
-    setForm(draft);
+    setForm({ ...EMPTY_FORM, ...draft });
     toast("Draft loaded", "info");
   };
 
@@ -136,6 +198,23 @@ export function QuickForm() {
               />
             </Field>
 
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <PresetField
+                label="Key outcome / success metric"
+                options={SUCCESS_METRICS}
+                value={form.successMetric}
+                onChange={(v) => setForm((f) => ({ ...f, successMetric: v }))}
+                placeholder="e.g. Monthly Active Users (MAU)"
+              />
+              <PresetField
+                label="User persona"
+                options={USER_PERSONAS}
+                value={form.personaDetails}
+                onChange={(v) => setForm((f) => ({ ...f, personaDetails: v }))}
+                placeholder="e.g. Power users who love keyboard shortcuts"
+              />
+            </div>
+
             <Field label="Core features">
               <Textarea
                 value={form.features}
@@ -154,6 +233,40 @@ export function QuickForm() {
             </Field>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <PresetField
+                label="Data model / persistence"
+                options={DATA_MODELS}
+                value={form.dataModel}
+                onChange={(v) => setForm((f) => ({ ...f, dataModel: v }))}
+                placeholder="e.g. PostgreSQL tables"
+              />
+              <PresetField
+                label="Auth & security"
+                options={AUTH_SECURITY}
+                value={form.authSecurity}
+                onChange={(v) => setForm((f) => ({ ...f, authSecurity: v }))}
+                placeholder="e.g. OAuth + JWT"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <PresetField
+                label="Third-party integrations"
+                options={INTEGRATIONS}
+                value={form.integrations}
+                onChange={(v) => setForm((f) => ({ ...f, integrations: v }))}
+                placeholder="e.g. Stripe, SendGrid"
+              />
+              <PresetField
+                label="Deploy target"
+                options={DEPLOY_TARGETS}
+                value={form.deployTarget}
+                onChange={(v) => setForm((f) => ({ ...f, deployTarget: v }))}
+                placeholder="e.g. Vercel"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Tone">
                 <Select value={form.tone} onChange={set("tone")}>
                   <option value="">Select a tone…</option>
@@ -164,6 +277,16 @@ export function QuickForm() {
                   ))}
                 </Select>
               </Field>
+
+              <PresetField
+                label="First-run experience"
+                options={FIRST_RUN_EXPERIENCES}
+                value={form.firstRunExperience}
+                onChange={(v) =>
+                  setForm((f) => ({ ...f, firstRunExperience: v }))
+                }
+                placeholder="e.g. Guided 60-second onboarding"
+              />
             </div>
 
             <Field label="Constraints / non-goals (optional)">

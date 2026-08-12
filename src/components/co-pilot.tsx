@@ -85,6 +85,16 @@ const WIZARD: {
     chips: [],
   },
   {
+    key: "successMetric",
+    ask: "What is the key outcome users expect — how will you measure success? (type a metric or 'skip')",
+    chips: ["Daily Active Users", "Retention rate", "Revenue / MRR", "Sign-ups"],
+  },
+  {
+    key: "personaDetails",
+    ask: "What does the primary user persona look like? (e.g. power users who love shortcuts)",
+    chips: ["First-time beginners", "Busy professionals", "Enterprise admins"],
+  },
+  {
     key: "features",
     ask: "List your main features (one per line or separated by commas).",
     chips: [],
@@ -93,6 +103,26 @@ const WIZARD: {
     key: "techStack",
     ask: "Any preferred tech stack? (type 'suggest' and I'll leave a placeholder)",
     chips: ["suggest", "Next.js + Supabase", "Python + FastAPI"],
+  },
+  {
+    key: "dataModel",
+    ask: "How should data be stored? (type a stack or 'suggest')",
+    chips: ["PostgreSQL tables", "MongoDB documents", "Supabase (Postgres + auth)"],
+  },
+  {
+    key: "authSecurity",
+    ask: "What auth & security approach do you need?",
+    chips: ["OAuth (Google / GitHub)", "Email + password", "JWT + RBAC", "None in v1"],
+  },
+  {
+    key: "integrations",
+    ask: "Which third-party integrations are needed?",
+    chips: ["Stripe / Razorpay", "OpenAI / Gemini APIs", "SendGrid / Resend", "None"],
+  },
+  {
+    key: "deployTarget",
+    ask: "Where will this be deployed?",
+    chips: ["Vercel", "Netlify", "AWS", "Mobile stores"],
   },
   {
     key: "agentCount",
@@ -137,7 +167,7 @@ export function CoPilot() {
   const result = React.useMemo(
     () => generatePrompt(form),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [form.projectName, form.projectType, form.description, form.targetUsers, form.features, form.techStack, form.agentCount, form.tone, form.constraints],
+    [form.projectName, form.projectType, form.description, form.targetUsers, form.features, form.techStack, form.agentCount, form.tone, form.constraints, form.successMetric, form.firstRunExperience, form.dataModel, form.authSecurity, form.integrations, form.personaDetails, form.deployTarget],
   );
 
   const phaseTexts = React.useMemo(
@@ -252,10 +282,13 @@ export function CoPilot() {
     }
     const step = wizardStep;
     const currentKey = wizardStepToKey(step);
+    const t = text.toLowerCase().trim();
     const value =
-      currentKey === "techStack" && text.toLowerCase().includes("suggest")
-        ? "____ (suggested stack)"
-        : currentKey === "constraints" && text.toLowerCase() === "none"
+      currentKey === "techStack" || currentKey === "dataModel"
+        ? t.includes("suggest") || t === "skip"
+          ? ""
+          : text
+        : t === "none" || t === "skip" || t === "no"
           ? ""
           : text;
     const next: QuickFormData = { ...form, [currentKey]: value };
